@@ -3,7 +3,7 @@
 // import { setPostData } from '../redux/postSlice';
 // import axios from 'axios';
 
-// const GetAllPost = () => {
+// const getAllPost = () => {
 //   const dispatch = useDispatch();
 //   const [error, setError] = useState("");
 
@@ -31,4 +31,4 @@
 //   );
 // };
 
-// export default GetAllPost;
+// export default getAllPost;

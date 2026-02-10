@@ -6,7 +6,7 @@ import { comment, getAllPosts, saved ,like,uploadPost} from '../controllers/post
 const postRouter=express.Router();
 
 postRouter.post("/upload",isAuth,upload.single("media"),uploadPost);
-postRouter.get("/getAll",getAllPosts);
+postRouter.get("/getAll", isAuth, getAllPosts);
 postRouter.get("/like/:postId",isAuth,like)
 postRouter.get("/saved/:postId",isAuth,saved)
 postRouter.post("/comment",isAuth,comment)

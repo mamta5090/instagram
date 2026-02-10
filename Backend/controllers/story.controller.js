@@ -1,5 +1,6 @@
 import Story from "../models/story.model.js"
-import User from "../models/user.model.js"
+import User from "../models/user.model.js";
+
 export const uploadStory=async(req,res)=>{
     try {
         const user=await User.findById(req.userId)

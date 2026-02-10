@@ -16,7 +16,7 @@ const EditProfile = () => {
   const [backendImage, setBackendImage] = useState(null);
 
   const [name, setName] = useState(userData?.name || "");
-  const [userName, setUserName] = useState(userData?.username || ""); 
+  const [userName, setUserName] = useState(userData?.userName || ""); 
   const [bio, setBio] = useState(userData?.bio || "");
   const [profession, setProfession] = useState(userData?.profession || "");
   const [gender, setGender] = useState(userData?.gender || "");
@@ -33,7 +33,7 @@ const EditProfile = () => {
     try {
       const formdata = new FormData();
       formdata.append("name", name);
-      formdata.append("username", userName);
+      formdata.append("userName", userName);
       formdata.append("bio", bio);
       formdata.append("profession", profession);
       formdata.append("gender", gender);
@@ -47,7 +47,7 @@ const EditProfile = () => {
         { withCredentials: true }
       );
 
-      dispatch(setProfileData(result.data));
+      //dispatch(setProfileData(result.data));
       dispatch(setUserData(result.data));
       navigate(-1);
     } catch (error) {
@@ -103,7 +103,7 @@ const EditProfile = () => {
       <input
         type="text"
         className='w-[90%] max-w-[600px] h-[60px] bg-[#0a1010] border-2 border-gray-700 rounded-2xl outline-none text-white font-semibold px-4'
-        placeholder='Enter Your Username'
+        placeholder='Enter Your userName'
         value={userName}
         onChange={(e) => setUserName(e.target.value)}
       />

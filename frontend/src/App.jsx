@@ -12,11 +12,12 @@ import EditProfile from './pages/EditProfile';
 import Upload from './pages/Upload'
 import Messages from './pages/Messages';
 import MessageArea from './pages/MessageArea';
-//import GetAllPost from './hooks/getAllPost';
+//import getAllPost from './hooks/getAllPost';
 
 const App = () => {
   useCurrentUser();
   useSuggestedUser();
+  // getAllPost()
   const { userData } = useSelector((state) => state.user || {});
 
   return (
@@ -28,7 +29,7 @@ const App = () => {
 
       <Route
         path="/signup"
-        element={!userData ? <SignUp /> : <Navigate to="/" replace />}
+        element={!userData ? <SignUp /> : <Navigate to="/signin" replace />}
       />
       <Route
         path="/signin"
@@ -41,7 +42,7 @@ const App = () => {
         element={!userData ? <ForgetPassword /> : <Navigate to="/" replace />}
       />
 
-        <Route path="/profile/:userName" element={<Profile />} />
+        <Route path="/profile/:username" element={<Profile />} />
 
       <Route
         path="*"

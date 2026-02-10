@@ -6,14 +6,16 @@ import { IoIosHeartEmpty } from "react-icons/io";
 import StoryDp from './StoryDp';
 import Nav from './Nav';
 import Post from './Post';
-//import GetAllPost from '../hooks/getAllPost';
+import useGetAllPost from "../hooks/useGetAllPost";
 import { LuMessageCircleMore } from "react-icons/lu";
 import { useNavigate } from 'react-router-dom';
 
 const Feed = () => {
   const navigate=useNavigate()
   const { userData } = useSelector(state => state.user);
- const postData = useSelector(state => state.post.postData);
+ const { error } = useGetAllPost();
+
+  const postData = useSelector(state => state.post.postData);
 
 
   return (
@@ -43,10 +45,14 @@ const Feed = () => {
       {/* Posts Section */}
       <div className='w-full min-h-[100vh] flex flex-col items-center gap-[20px] p-[10px] pt-[40px] bg-white rounded-t-[60px] relative pb-[20px]'>
         <Nav />
-        {/* <GetAllPost />   */}
-        {postData?.map((post, index) => (
-          <Post postData={post} key={index} />  
-        ))}
+        {error && <p className="text-red-500">{error}</p>}
+
+        {postData && postData.length > 0 ? (
+          postData.map(post => <Post key={post._id} postData={post} />)
+        ) : (
+          <p>No posts found</p>
+        )}
+
       </div>
     </div>
   );

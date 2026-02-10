@@ -14,24 +14,29 @@ const Profile = () => {
   const { userData, profileData } = useSelector(state => state.user);
   const navigate = useNavigate();
 
-  const handleProfile = async () => {
-    try {
-      const result = await axios.get(
-        `http://localhost:8000/api/user/getProfile/${userName}`,
-        { withCredentials: true }
-      );
-      dispatch(setProfileData(result.data));
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Failed to load profile");
-    }
-  };
+const handleProfile = async () => {
+  try {
+    const result = await axios.get(
+      `http://localhost:8000/api/user/getProfile/${userName}`,
+      { withCredentials: true }
+    );
 
-  useEffect(() => {
-    if (userName) {
-      handleProfile();
-    }
-  }, [userName]);
+    console.log("API DATA:", result.data); // debug
+    dispatch(setProfileData(result.data)); // ✅ correct
+  } catch (err) {
+    console.error(err);
+    setError(err.response?.data?.message || "Failed to load profile");
+  }
+};
+
+
+useEffect(() => {
+  if (userName) {
+    handleProfile();
+  }
+}, [userName]);
+
+ 
 
   const handleLogOut = async () => {
     try {
@@ -75,11 +80,12 @@ const Profile = () => {
           />
         </div>
 
-        <div className='text-white font-semibold text-[22px]'>
-          <div>{profileData?.name || "Unknown User"}</div>
-          <div>{profileData?.profession || "New User"}</div>
-          <div>{profileData?.bio || ""}</div>
-        </div>
+       <div className='text-white font-semibold text-[22px]'>
+  <div>{profileData?.name || "Unknown User"}</div>
+  <div>{profileData?.profession || "New User"}</div>
+  <div>{profileData?.bio || ""}</div>
+</div>
+
       </div>
 
       {/* Stats */}

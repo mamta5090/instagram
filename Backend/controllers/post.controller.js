@@ -1,6 +1,7 @@
 import uploadOnCloudinary from "../config/cloudinary.js";
 import Post from '../models/post.model.js'
 import User from '../models/user.model.js'
+
 export const uploadPost = async (req, res) => {
   try {
     const { mediaType, caption } = req.body;
@@ -27,55 +28,61 @@ export const uploadPost = async (req, res) => {
 };
 
 
-export const getAllPosts=async(req,res)=>{
-    try {
-        const posts=await Post.find({author:req.userId}).
-        populate("author","name userName profileImage")
-        return res.status(200).json(posts)
-    } catch (error) {
-        return res.status(500).json({message:`getAllPosts error ${error}`})
-    }
-}
+export const getAllPosts = async (req, res) => {
+  try {
+    const posts = await Post.find({})
+      .sort({ createdAt: -1 }) 
+      .populate("author", "name userName profileImage");
+    return res.status(200).json(posts);
+  } catch (error) {
+    return res.status(500).json({ message: `getAllPosts error ${error.message}` });
+  }
+};
 
-export const like=async()=>{
-    try {
-        const postId=req.params.postId
-        const post=await Post.findById(postId)
-        if(!post){
-            return res.status(400).json({message:"post not found"})
-        }
-        const alreadyLiked=post.likes.some(id=>id.toString()===req.userId.toString())
-        if(alreadyLiked){
-            post.likes=post.likes.filter(id=>id.toString()!=req.userId.toString())
-        }
-        await post.save()
-        post.populate("author","name userName,profileImage")
-        return res.status(200).json(post)
-    } catch (error) {
-        return res.status(500).json({message:`likepost error ${error}`})
-    }
-}
+export const like = async (req, res) => { // Added req, res
+  try {
+    const { postId } = req.params;
+    const post = await Post.findById(postId);
+    if (!post) return res.status(400).json({ message: "post not found" });
 
-export const comment=async()=>{
-    try {
-        const {message}=req.body
-        const postId=req.params.postId
-         const post=await Post.findById(postId)
-         if(!post){
-            return res.status(400).json({message:"post not found"})
-         }
-         post.comments.push({
-            author:req.userId,
-            message
-         })
-         await post.save()
-         post.populate("author","name userName profileImage"),
-         post.populate("comments.author")
-         return res.status(200).json(post)
-    } catch (error) {
-        return res.status(500).json({message:`likepost error ${error}`})
+    const alreadyLiked = post.likes.some(id => id.toString() === req.userId.toString());
+    
+    if (alreadyLiked) {
+      post.likes = post.likes.filter(id => id.toString() !== req.userId.toString());
+    } else {
+      post.likes.push(req.userId);
     }
-}
+    
+    await post.save();
+    await post.populate("author", "name userName profileImage"); // Added await
+    return res.status(200).json(post);
+  } catch (error) {
+    return res.status(500).json({ message: `likepost error ${error.message}` });
+  }
+};
+
+export const comment = async (req, res) => { // Added req, res
+  try {
+    const { message } = req.body;
+    const { postId } = req.params;
+    const post = await Post.findById(postId);
+    
+    if (!post) return res.status(400).json({ message: "post not found" });
+
+    post.comments.push({ author: req.userId, message });
+    await post.save();
+    
+    // Proper population after saving
+    await post.populate([
+      { path: "author", select: "name userName profileImage" },
+      { path: "comments.author", select: "name userName profileImage" }
+    ]);
+
+    return res.status(200).json(post);
+  } catch (error) {
+    return res.status(500).json({ message: `comment error ${error.message}` });
+  }
+};
 
 export const saved=async()=>{
     try {
@@ -85,7 +92,8 @@ export const saved=async()=>{
         if(!post){
             return res.status(400).json({message:"post not found"})
         }
-        const alreadySaved=user.saved.some(id=>id.toString()===req.userId.toString())
+const alreadySaved = user.saved.some(id => id.toString() === postId.toString())
+
         if(alreadySaved){
             user.saved=user.saved.filter(id=>id.toString()!=req.postId.toString())
         }else{

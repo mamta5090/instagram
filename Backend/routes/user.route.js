@@ -8,6 +8,6 @@ const userRouter=express.Router();
 userRouter.get("/current",isAuth,getCurrentUser);
 userRouter.get("/suggested",isAuth,suggestedUsers);
 userRouter.post("/editprofile",isAuth,upload.single("profileImage"),editProfile)
-userRouter.get("/getProfile/:userName",isAuth,getProfile)
+userRouter.get("/getProfile/:userName",getProfile)
 
 export default userRouter

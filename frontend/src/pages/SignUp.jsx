@@ -9,8 +9,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 
-
-
 const SignUp = () => {
     const [inputClicked,setInputClicked]=useState({
         name:false,
@@ -22,34 +20,30 @@ const SignUp = () => {
 
     const [showPassword,setShowPassword]=useState(false)
     const [name,setName]=useState("")
-     const [email,setEmail]=useState("")
-      const [password,setPassword]=useState("")
-      const [userName,setUserName]=useState("")
+    const [email,setEmail]=useState("")
+    const [password,setPassword]=useState("")
+const [username, setUsername] = useState("");
     const navigate=useNavigate()
-     const [error,setError]=useState("")
-     const dispatch=useDispatch()
+    const [error,setError]=useState("")
+    const dispatch=useDispatch()
 
-  const handleSignUp = async () => {
+ const handleSignUp = async () => {
   try {
-    const result = await axios.post('http://localhost:8000/api/auth/signup',
+    const result = await axios.post(
+      "http://localhost:8000/api/auth/signup",
       {
         name,
-        userName,
+        username,
         email,
         password,
       },
-      {
-        withCredentials: true
-      }
+      { withCredentials: true }
     );
-    console.log("Sign up successful:", result.data);
-    dispatch(setUserData(result.data))
-  } catch (err) {
-  const message = err?.response?.data?.message || "Something went wrong. Please try again.";
-  console.error("Sign up failed:", message);
-  setError(message);
-}
 
+    navigate("/signin");
+  } catch (err) {
+    setError(err?.response?.data?.message || "Signup failed");
+  }
 };
 
 
@@ -79,7 +73,7 @@ const SignUp = () => {
 
 <div className='relative items-center justify-start border-black border-2 w-[90%] h-[50px] rounded-2xl' onClick={()=>setInputClicked({...inputClicked,username:true})}>
     <label htmlFor='username' className={`text-gray-700 absolute left-[20px] p-[5px] ${inputClicked.username?"top-[-20px] bg-white":""}`}>Enter Your UserName </label>
-        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUserName(e.target.value)} value={userName}/>
+        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUsername(e.target.value)} value={setUsername}/>
    
 </div>
 

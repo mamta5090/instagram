@@ -31,48 +31,48 @@ export const suggestedUsers=async(req,res)=>{
 export const editProfile = async (req, res) => {
     try {
         const { name, username, bio, profession, gender } = req.body;
-
-        const user = await User.findById(req.userId).select("-password");
+        const user = await User.findById(req.userId);
         if (!user) {
-            return res.status(400).json({ message: "User not found" });
+            return res.status(404).json({ message: "User not found" });
         }
-
-        const sameUserWithUsername = await User.findOne({ username }).select("-password");
-        if (sameUserWithUsername && sameUserWithUsername._id.toString() !== req.userId) {
-            return res.status(400).json({ message: "Username is already taken" });
+        if (username) {
+            const sameUserWithUsername = await User.findOne({ username });
+            if (sameUserWithUsername && sameUserWithUsername._id.toString() !== req.userId) {
+                return res.status(400).json({ message: "Username is already taken" });
+            }
         }
-
-        let profileImage = user.profileImage;
         if (req.file) {
-            profileImage =uploadOnCloudinary(req.file.path);
+            const uploadedUrl = await uploadOnCloudinary(req.file.path);
+            if (uploadedUrl) {
+                user.profileImage = uploadedUrl;
+            } else {
+                return res.status(500).json({ message: "Failed to upload image to Cloudinary" });
+            }
         }
-
-        user.name = name;
-        user.username = username;
-        user.profileImage = profileImage;
-        user.bio = bio;
-        user.profession = profession;
-        user.gender = gender;
-
+        user.name = name || user.name;
+        user.username = username || user.username;
+        user.bio = bio || user.bio;
+        user.profession = profession || user.profession;
+        user.gender = gender || user.gender;
         await user.save();
-
-        return res.status(200).json(user);
+        const updatedUser = user.toObject();
+        delete updatedUser.password;
+        return res.status(200).json(updatedUser);
     } catch (error) {
-        return res.status(500).json({ message: `Edit profile error: ${error.message}` });
+        console.error("Edit Profile Error:", error);
+        return res.status(500).json({ message: `Server Error: ${error.message}` });
     }
 };
 
 
-export const getProfile=async(req,res)=>{
-     try {
-    const { userName } = req.params;
-    const user = await User.findOne({ userName });
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+export const getProfile = async (req, res) => {
+    try {
+        const { username } = req.params;
+  const user = await User.findOne({ username }).select("-password");
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.status(200).json(user);
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
     }
-    res.json(user);
-  } catch (error) {
-    console.error("Error fetching profile:", error);
-    res.status(500).json({ message: "Server error", error: error.message });
-  }
 }
+

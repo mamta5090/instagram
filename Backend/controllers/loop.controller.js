@@ -46,7 +46,7 @@ export const comment=async()=>{
     try {
         const {message}=req.body
         const loopId=req.params.loopId
-         const loop=await Post.findById(loopId)
+         const loop=await Loop.findById(loopId)
          if(!loop){
             return res.status(400).json({message:"loop not found"})
          }

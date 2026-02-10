@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 
 const SignIn = () => {
-    const [inputClicked,setInputClicked]=useState({
+    const [inputClicked,setInputClicked]=useState({ 
         username:false,
         password:false,
         error:false
@@ -18,32 +18,24 @@ const SignIn = () => {
 
     const [showPassword,setShowPassword]=useState(false)
       const [password,setPassword]=useState("")
-      const [userName,setUserName]=useState("")
+const [username, setUsername] = useState("");
     const navigate=useNavigate()
      const [error,setError]=useState("")
      const dispatch=useDispatch()
 
-  const handleSignUp = async () => {
+ const handleSignIn = async () => {
   try {
-       console.log(userName,password)
-    const result = await axios.post('http://localhost:8000/api/auth/signin',
-      {
-        userName,
-        password,
-      },
-      {
-        withCredentials: true
-      }
-      
+    const result = await axios.post(
+      "http://localhost:8000/api/auth/signin",
+      { username, password },
+      { withCredentials: true }
     );
-    console.log("Sign in successful:", result.data);
- 
-    dispatch(setUserData(result.data))
-    navigate("/")
-  } catch (error) {
- console.log(error)
-}
 
+    dispatch(setUserData(result.data.user));
+    navigate("/");
+  } catch (err) {
+    setError(err?.response?.data?.message || "Login failed");
+  }
 };
 
 
@@ -60,7 +52,7 @@ const SignIn = () => {
 
 <div className='relative items-center justify-start border-black border-2 w-[90%] h-[50px] rounded-2xl' onClick={()=>setInputClicked({...inputClicked,username:true})}>
     <label htmlFor='username' className={`text-gray-700 absolute left-[20px] p-[5px] ${inputClicked.username?"top-[-20px] bg-white":""}`}>Enter Your UserName </label>
-        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUserName(e.target.value)} value={userName}/>
+        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUsername(e.target.value)} value={username}/>
    
 </div>
 
@@ -90,7 +82,7 @@ const SignIn = () => {
   )}
 </div>
 {error && <p className='text-red-500'>{error}</p>}
-<button type="submit" className='flex justify-center items-center w-[60%] bg-black h-[8%] rounded-2xl p-2 mt-[25px] cursor-pointer' onClick={handleSignUp}>
+<button type="submit" className='flex justify-center items-center w-[60%] bg-black h-[8%] rounded-2xl p-2 mt-[25px] cursor-pointer' onClick={handleSignIn}>
   <p className='text-white'>Sign In</p>
 </button>
 
