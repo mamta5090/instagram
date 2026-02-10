@@ -37,7 +37,7 @@ const Nav = () => {
         className='w-[40px] h-[40px] border-2 border-black rounded-full cursor-pointer overflow-hidden'
         onClick={() => {
           if (userData?.userName) {
-            navigate(`/profile/${userData.userName}`);
+            navigate(`/profile/${userData.username}`);
           }
         }}
       >

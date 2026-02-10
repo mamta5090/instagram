@@ -8,7 +8,7 @@ import dp from '../assets/dp.webp';
 import Nav from '../components/Nav';
 
 const Profile = () => {
-  const { userName } = useParams();
+  const { username } = useParams();
   const [error, setError] = useState("");
   const dispatch = useDispatch();
   const { userData, profileData } = useSelector(state => state.user);
@@ -31,12 +31,22 @@ const handleProfile = async () => {
 
 
 useEffect(() => {
-  if (userName) {
+  if (username) {
     handleProfile();
   }
-}, [userName]);
+}, [username]);
 
- 
+ useEffect(() => {
+  const fetchProfile = async () => {
+    const res = await axios.get(
+      `http://localhost:8000/api/user/getProfile/${username}`,
+      { withCredentials: true }
+    );
+    dispatch(setProfileData(res.data));
+  };
+
+  fetchProfile();
+}, [username]);
 
   const handleLogOut = async () => {
     try {
