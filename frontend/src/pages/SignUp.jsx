@@ -73,7 +73,7 @@ const [username, setUsername] = useState("");
 
 <div className='relative items-center justify-start border-black border-2 w-[90%] h-[50px] rounded-2xl' onClick={()=>setInputClicked({...inputClicked,username:true})}>
     <label htmlFor='username' className={`text-gray-700 absolute left-[20px] p-[5px] ${inputClicked.username?"top-[-20px] bg-white":""}`}>Enter Your UserName </label>
-        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUsername(e.target.value)} value={setUsername}/>
+        <input type="text" id='username' className='w-[100%] h-[100%] rounded-2xl outline-none border-0' onChange={(e)=>setUsername(e.target.value)} value={username}/>
    
 </div>
 

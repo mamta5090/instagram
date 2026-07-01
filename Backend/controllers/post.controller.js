@@ -84,25 +84,28 @@ export const comment = async (req, res) => { // Added req, res
   }
 };
 
-export const saved=async()=>{
+export const saved = async (req, res) => {
     try {
-        const postId=req.params.postId
-        const post=await Post.findById(postId)
-        const user=await User.findById(req.userId)
-        if(!post){
-            return res.status(400).json({message:"post not found"})
+        const { postId } = req.params;
+        const post = await Post.findById(postId);
+        if (!post) {
+            return res.status(400).json({ message: "post not found" });
         }
-const alreadySaved = user.saved.some(id => id.toString() === postId.toString())
+        const user = await User.findById(req.userId);
+        if (!user) {
+            return res.status(400).json({ message: "user not found" });
+        }
+        const alreadySaved = user.saved.some(id => id.toString() === postId.toString());
 
-        if(alreadySaved){
-            user.saved=user.saved.filter(id=>id.toString()!=req.postId.toString())
-        }else{
-            user.saved.push(postId)
+        if (alreadySaved) {
+            user.saved = user.saved.filter(id => id.toString() !== postId.toString());
+        } else {
+            user.saved.push(postId);
         }
-        await user.save()
-        user.populate("saved")
-        return res.status(200).json(post)
+        await user.save();
+        await user.populate("saved");
+        return res.status(200).json(post);
     } catch (error) {
-        return res.status(500).json({message:`alreadySaved error ${error}`})
+        return res.status(500).json({ message: `saved error ${error}` });
     }
 }

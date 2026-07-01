@@ -18,6 +18,9 @@ const Upload = () => {
   const [backendMedia, setBackendMedia] = useState(null);
   const [mediaType, setMediaType] = useState("");
   const [caption, setCaption] = useState(""); 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  
 
   const dispatch = useDispatch();
   const { postData } = useSelector(state => state.post);
@@ -39,9 +42,21 @@ const Upload = () => {
     setFrontendMedia(URL.createObjectURL(file));
   };
 
+  // Reset state after upload
+  const resetUpload = () => {
+    setFrontendMedia(null);
+    setBackendMedia(null);
+    setMediaType("");
+    setCaption("");
+    setError("");
+    if (mediaInput.current) mediaInput.current.value = "";
+  };
+
   // Upload Post
   const uploadPost = async () => {
     try {
+      setLoading(true);
+      setError("");
       const formData = new FormData();
       formData.append("caption", caption);
       formData.append("mediaType", mediaType);
@@ -54,15 +69,20 @@ const Upload = () => {
       );
 
       dispatch(setPostData([...(postData || []), result.data]));
+      resetUpload();
       navigate("/");
     } catch (error) {
-      console.log(error);
+      setError(error.response?.data?.message || "Upload failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   // Upload Story
   const uploadStory = async () => {
     try {
+      setLoading(true);
+      setError("");
       const formData = new FormData();
       formData.append("mediaType", mediaType);
       formData.append("media", backendMedia);
@@ -74,15 +94,20 @@ const Upload = () => {
       );  
 
      dispatch(setStoryData([...(storyData || []), result.data]));
+      resetUpload();
       navigate("/");
     } catch (error) {
-      console.log(error);
+      setError(error.response?.data?.message || "Upload failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   // Upload Loop
   const uploadLoop = async () => {
     try {
+      setLoading(true);
+      setError("");
       const formData = new FormData();
       formData.append("caption", caption);
       formData.append("mediaType", mediaType);
@@ -95,9 +120,12 @@ const Upload = () => {
       );
 
       dispatch(setLoopData([...(loopData || []), result.data]));
+      resetUpload();
       navigate("/");
     } catch (error) {
-      console.log(error);
+      setError(error.response?.data?.message || "Upload failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -194,13 +222,18 @@ const Upload = () => {
         </div>
       }
 
+      {/* Error message */}
+      {error && <p className="text-red-500 mt-[10px]">{error}</p>}
+
       {/* Upload button */}
       {frontendMedia &&
         <button
-          className='px-[10px] w-[60%] max-w-[400px] py-[5px] h-[50px] bg-white mt-[50px] cursor-pointer rounded-2xl'
+          className={`px-[10px] w-[60%] max-w-[400px] py-[5px] h-[50px] mt-[50px] cursor-pointer rounded-2xl 
+            ${loading ? "bg-gray-400" : "bg-white"}`}
           onClick={handleUpload}
+          disabled={loading}
         >
-          Upload
+          {loading ? "Uploading..." : "Upload"}
         </button>
       }
     </div>
